@@ -142,8 +142,8 @@ async function lookup(payload) {
     return findDemoMember(config.demoRecords || [], payload);
   }
 
-  if (!config.endpoint) throw new Error("Endpoint pencarian belum dikonfigurasi.");
-  const url = new URL(config.endpoint);
+  const apiPath = config.apiPath || "/api/member";
+  const url = new URL(apiPath, window.location.origin);
   url.searchParams.set("method", payload.method);
   if (payload.name) url.searchParams.set("name", payload.name);
   if (payload.memberId) url.searchParams.set("memberId", normalizeMemberId(payload.memberId));
@@ -151,8 +151,13 @@ async function lookup(payload) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config.requestTimeoutMs || 10000);
   try {
-    const response = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const response = await fetch(url, {
+      signal: controller.signal,
+      credentials: "same-origin",
+      headers: { Accept: "application/json" }
+    });
+    if (response.status === 429) throw new Error("Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.");
+    if (!response.ok) throw new Error("Layanan pencarian sedang bermasalah.");
     const data = await response.json();
     if (typeof data?.ok !== "boolean" || typeof data?.found !== "boolean") throw new Error("Respons server tidak valid.");
     return data;

@@ -1,17 +1,20 @@
 # Design Document — Cek Anggota Online
 
-Status: Draft v2 — CrowdStrike-inspired visual direction  
+Status: v3 — security hardening and server-side proxy
 Depends on: `requirements.md`
 
 ## 1. Keputusan utama
 
-Frontend menggunakan HTML, CSS, dan JavaScript vanilla dalam `dist/`. Data berada di Google Sheet milik admin. Google Apps Script bertindak sebagai read-only lookup API berdasarkan nama, ID anggota, atau kombinasi keduanya dan, bila diperlukan, worker sinkronisasi Excel.
+Frontend menggunakan HTML, CSS, dan JavaScript vanilla dalam `web/`. Build menghasilkan Worker ESM di `dist/server/index.js`. Worker melayani asset, menerapkan security headers, dan menjadi proxy same-origin menuju Google Apps Script. URL Apps Script berada dalam environment secret `GOOGLE_APPS_SCRIPT_URL`, bukan di browser.
 
 ```text
 Pengunjung (HP/PC)
-        │ nama / ID exact-match
+        │ GET /api/member (same-origin)
         ▼
-ChatGPT Site / dist ───────► Apps Script Web App
+ChatGPT Site Worker ───────► Apps Script Web App
+        │ env secret              │
+        │ security headers        │
+        │ validasi/rate limit     │
                                   │
                                   ├── baca: Sheet Anggota
                                   ├── tulis: Sync_Log
@@ -23,9 +26,10 @@ ChatGPT Site / dist ───────► Apps Script Web App
 
 Alasan pemisahan ini:
 
-- `dist/` tetap kecil dan mudah dipublikasikan seperti Lolos Upload.
+- Source UI tetap kecil dan sederhana seperti Lolos Upload; build Worker tetap tanpa framework/dependency runtime.
 - Admin mengedit data tanpa redeploy.
 - Browser tidak menerima database lengkap.
+- Browser tidak menerima URL upstream atau konfigurasi rahasia.
 - Otorisasi Drive berjalan sebagai pemilik Apps Script, bukan pengunjung.
 
 ## 2. Mode operasi
@@ -48,7 +52,7 @@ yo_excel/
 │   ├── requirements.md
 │   ├── design.md
 │   └── tasks.md
-├── .openai/hosting.json       # dibuat ketika ChatGPT Site diregistrasi
+├── .openai/hosting.json       # identitas dan konfigurasi Worker Site
 ├── apps-script/
 │   ├── Code.gs                # lookup API
 │   ├── Sync.gs                # opsional: impor Excel
@@ -57,11 +61,19 @@ yo_excel/
 │   └── README.md
 ├── docs/
 │   └── google-drive-excel-sync.md
-├── dist/
+├── web/                       # source frontend publik
 │   ├── index.html
 │   ├── styles.css
-│   ├── app.js
-│   └── config.js              # endpoint publik, tanpa secret
+│   ├── app.mjs
+│   ├── core.mjs
+│   └── config.js              # hanya konfigurasi UI; tanpa URL upstream
+├── worker/
+│   └── index.template.js      # proxy, validasi, rate limit, security headers
+├── scripts/
+│   ├── build-site.mjs
+│   └── validate-artifact.mjs
+├── dist/                      # generated; jangan diedit manual
+│   └── server/index.js
 ├── tests/
 │   └── normalization.test.mjs
 └── README.md
@@ -81,15 +93,15 @@ Setiap pencarian baru membatalkan atau mengabaikan respons request lama. Tombol 
 
 ### Request
 
-MVP dapat memakai request GET agar kompatibel dengan Apps Script Web App:
+Browser memakai request GET same-origin:
 
 ```text
-/exec?method=name&name=<encoded-name>
-/exec?method=id&memberId=<encoded-id>
-/exec?method=name_and_id&name=<encoded-name>&memberId=<encoded-id>
+/api/member?method=name&name=<encoded-name>
+/api/member?method=id&memberId=<encoded-id>
+/api/member?method=name_and_id&name=<encoded-name>&memberId=<encoded-id>
 ```
 
-Frontend hanya menampilkan dan mengirim metode yang diizinkan oleh `LOOKUP_POLICY`. Jangan menaruh API key atau credential di query maupun `config.js`.
+Worker meneruskan request valid ke Apps Script. Frontend hanya menampilkan dan mengirim metode yang diizinkan oleh `LOOKUP_POLICY`. Jangan menaruh URL upstream, API key, atau credential di query maupun `config.js`.
 
 ### Response
 
@@ -309,22 +321,26 @@ Gunakan `LockService` agar dua trigger tidak menimpa data secara bersamaan. Peng
 
 | Risiko | Mitigasi MVP |
 |---|---|
-| Seluruh daftar terunduh | Tidak ada JSON database di `dist`; endpoint hanya exact-match |
+| Seluruh daftar terunduh | Tidak ada JSON database di asset browser; endpoint hanya exact-match |
 | Credential Google bocor | Akses Drive hanya dari Apps Script sebagai deployer; tidak pernah dikirim ke browser |
 | Enumerasi nama | Exact-match, tanpa autocomplete/listing; throttle UI; gunakan `ID_ONLY` atau `NAME_AND_ID` untuk production sensitif |
 | ID terlihat di layar/log | Masking default pada respons; jangan log ID lengkap |
 | Formula/HTML berbahaya | Semua output dirender dengan `textContent`; data tidak dieksekusi |
 | Data rusak saat impor | Staging, validasi penuh, lock, lalu replace; last-known-good dipertahankan |
 | Log membocorkan PII | Jangan log query mentah; redaksi/hash bila diperlukan |
-| Endpoint disalahgunakan | Batasi panjang/metode/shape respons; monitoring kuota; pindahkan ke backend lebih kuat bila trafik tinggi |
+| Endpoint disalahgunakan | Proxy memvalidasi request, menolak browser cross-site, memberi soft rate limit dan timeout; gunakan WAF/rate limiter terdistribusi bila trafik tinggi |
+| URL Apps Script disalin | Simpan sebagai environment secret Worker; browser hanya mengetahui `/api/member` |
+| Site di-iframe/phishing overlay | CSP `frame-ancestors 'none'` dan `X-Frame-Options: DENY` |
+| Script/asset tak diizinkan | CSP same-origin, `nosniff`, tanpa source map production |
+| Source UI disalin | Terima bahwa HTML/CSS/JS browser bersifat publik; rahasia dan kontrol otorisasi harus tetap server-side, didukung lisensi/hak cipta |
 
-Penting: URL Apps Script bersifat publik agar pengunjung tanpa login dapat mengecek. URL tersebut bukan secret. Security bergantung pada respons minimal dan tidak adanya operasi tulis publik, bukan menyembunyikan URL.
+Penting: menyembunyikan URL upstream mengurangi penyalahgunaan langsung, tetapi bukan pengganti kontrol akses. Apps Script tetap wajib read-only, exact-match, dan mengembalikan respons minimal. Pemblokiran klik kanan, shortcut keyboard, atau DevTools sengaja tidak diterapkan karena mudah dilewati dan mengganggu pengguna keyboard/screen reader.
 
 ## 8. Deployment
 
 ### Demo
 
-- Buat `dist/` buildless.
+- Simpan source UI sederhana di `web/` dan build Worker ke `dist/server/index.js`.
 - Gunakan adapter data dummy yang eksplisit bertanda `Mode demo`.
 - Daftarkan ChatGPT Site baru dan simpan `project_id` di `.openai/hosting.json`.
 - Publish private terlebih dahulu untuk review.
@@ -332,8 +348,8 @@ Penting: URL Apps Script bersifat publik agar pengunjung tanpa login dapat menge
 ### Production
 
 - Deploy Apps Script sebagai Web App, execute as pemilik akun, akses publik yang sesuai.
-- Isi URL `/exec` pada konfigurasi frontend.
-- Pastikan tidak ada ID/secret sensitif di bundle.
+- Simpan URL `/exec` sebagai environment secret `GOOGLE_APPS_SCRIPT_URL` pada hosting Site.
+- Pastikan browser config hanya menunjuk `/api/member` dan tidak ada URL upstream/secret sensitif di bundle.
 - Uji dari browser incognito dan perangkat mobile.
 - Publish Site dan hubungkan custom domain bila sudah dipilih.
 

@@ -6,7 +6,7 @@ import {
   normalizeMemberId,
   normalizeName,
   validateLookup
-} from "../dist/core.mjs";
+} from "../web/core.mjs";
 
 const records = [
   { memberId: "AGT-000123", name: "Siti Rahmawati", status: "AKTIF" },

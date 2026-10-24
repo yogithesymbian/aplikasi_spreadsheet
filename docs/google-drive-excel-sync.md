@@ -89,27 +89,14 @@ Tes URL `/exec` melalui jendela incognito. Jika incognito meminta login Google, 
 
 Setelah kedua URL tes mengembalikan JSON yang benar:
 
-1. Buka [`dist/config.js`](../dist/config.js).
-2. Ubah:
-
-```js
-mode: "demo",
-endpoint: "",
-```
-
-menjadi:
-
-```js
-mode: "api",
-endpoint: "https://script.google.com/macros/s/DEPLOYMENT_ID/exec",
-```
-
+1. Simpan URL `/exec` sebagai environment secret hosting bernama `GOOGLE_APPS_SCRIPT_URL`.
+2. Jangan menaruh URL tersebut di [`web/config.js`](../web/config.js); browser cukup memakai path same-origin `/api/member`.
 3. Jangan mengubah `lookupPolicy` kecuali memang ingin mengganti metode pencarian.
-4. Jalankan test lokal dan deploy ulang website.
+4. Jalankan `npm run build`, `npm test`, dan `npm run check:artifact`, lalu deploy ulang Site.
 
-URL `/exec` bukan password dan memang akan terlihat oleh browser. Jangan pernah memasukkan password, OAuth token, atau isi database ke `config.js`.
+Pada Site yang sudah aktif, secret ini telah dikonfigurasi. Saat URL deployment Apps Script diganti, perbarui environment secret yang sama lalu deploy ulang versi Site agar revisi environment diterapkan.
 
-Jika kamu ingin aku mengerjakan Bagian 4 dan deploy ulang, kirimkan Web app URL `/exec` yang sudah berhasil dites.
+URL Apps Script bukan credential Google, tetapi menyimpannya server-side mengurangi penyalahgunaan langsung. Jangan pernah memasukkan password, OAuth token, atau isi database ke source code.
 
 ## Cara mengelola anggota setelah live
 
@@ -170,5 +157,6 @@ Akun atau kebijakan Google Workspace mungkin melarang akses anonymous. Jangan me
 - [ ] URL `/exec` berhasil dibuka dari incognito.
 - [ ] Pencarian nama menghasilkan JSON yang benar.
 - [ ] Pencarian ID menghasilkan JSON yang benar.
-- [ ] URL `/exec` sudah dimasukkan ke `dist/config.js`.
+- [ ] URL `/exec` sudah disimpan sebagai environment secret `GOOGLE_APPS_SCRIPT_URL`.
+- [ ] `web/config.js` hanya menunjuk `/api/member` dan tidak mengandung URL Apps Script.
 - [ ] Website sudah di-deploy ulang.

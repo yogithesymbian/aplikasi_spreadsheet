@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-site.mjs",
     "test": "node --test",
-    "serve": "python3 -m http.server 4173 --directory dist"
+    "check:artifact": "node scripts/validate-artifact.mjs",
+    "serve": "npm run build && npx wrangler dev dist/server/index.js"
   }
 }

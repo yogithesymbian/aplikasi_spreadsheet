@@ -1,6 +1,6 @@
 # Implementation Plan — Cek Anggota Online
 
-Status: UI redesign implemented; production data connection pending  
+Status: Security hardening v3 implemented; production Site public
 Depends on: `requirements.md`, `design.md`
 
 Setiap task dianggap selesai hanya setelah acceptance check di bawahnya terpenuhi.
@@ -43,7 +43,7 @@ Acceptance: found/not-found bekerja dengan data dummy; endpoint tidak dapat meng
 
 Acceptance: perubahan Excel masuk otomatis; file rusak atau schema salah tidak mengubah data aktif.
 
-## Phase 3 — Frontend `dist/`
+## Phase 3 — Frontend `web/`
 
 - [x] 3.1 Refactor semantic HTML untuk utility bar, header gelap, hero, lookup panel, proof strip, cara cek, bantuan, dan footer.
 - [x] 3.2 Ganti token hijau/hangat menjadi sistem hitam-putih-merah sesuai `design.md`, sambil mempertahankan warna status semantik.
@@ -72,15 +72,15 @@ Acceptance: seluruh state bekerja di 320 px, mobile, dan desktop; keyboard-only 
 
 Acceptance: checklist pengujian lulus dan temuan high severity terselesaikan.
 
-## Phase 5 — Demo ChatGPT Sites
+## Phase 5 — ChatGPT Sites
 
-- [ ] 5.1 Buat ChatGPT Site baru dalam keadaan private.
-- [ ] 5.2 Simpan `project_id` dan `static.directory = dist` dalam `.openai/hosting.json`.
-- [ ] 5.3 Package dan deploy versi demo.
-- [ ] 5.4 Verifikasi URL deployment serta alur pada HP dan PC.
-- [ ] 5.5 Serahkan link demo untuk revisi copy/brand.
+- [x] 5.1 Buat ChatGPT Site dan simpan `project_id`.
+- [x] 5.2 Hubungkan custom domain dan tetapkan audience publik sesuai keputusan pemilik.
+- [x] 5.3 Package dan deploy versi production.
+- [x] 5.4 Verifikasi URL deployment dan akses anonim.
+- [x] 5.5 Simpan URL Google Apps Script sebagai environment secret hosting.
 
-Acceptance: URL private dapat dibuka pemilik dan demo jelas berlabel data dummy.
+Acceptance: URL publik dapat dibuka tanpa login dan secret upstream tidak hadir di browser bundle.
 
 ## Phase 6 — Go-live
 
@@ -92,6 +92,19 @@ Acceptance: URL private dapat dibuka pemilik dan demo jelas berlabel data dummy.
 
 Acceptance: data dapat dikelola dari Drive/Sheet tanpa redeploy dan tidak ada data sensitif di frontend.
 
+## Phase 7 — Security hardening
+
+- [x] 7.1 Migrasikan static-only hosting ke Worker ESM tanpa framework runtime.
+- [x] 7.2 Pindahkan URL Apps Script dari `config.js` ke environment secret `GOOGLE_APPS_SCRIPT_URL`.
+- [x] 7.3 Tambahkan proxy same-origin `/api/member` dengan input allowlist, batas panjang, timeout, dan output allowlist.
+- [x] 7.4 Tambahkan soft rate limit dan penolakan request browser cross-site.
+- [x] 7.5 Tambahkan CSP, anti-clickjacking, nosniff, referrer policy, permissions policy, dan `no-store` untuk lookup.
+- [x] 7.6 Pastikan build tidak menerbitkan source map atau URL upstream.
+- [x] 7.7 Dokumentasikan bahwa klik kanan/DevTools tidak diblokir karena bukan security boundary dan merusak aksesibilitas.
+- [ ] 7.8 Untuk trafik/risiko tinggi, pindahkan rate limit ke penyimpanan terdistribusi/WAF dan pertimbangkan CAPTCHA/Turnstile.
+
+Acceptance: browser hanya melihat `/api/member`; pemeriksaan artefak otomatis memastikan endpoint upstream tidak bocor dan header keamanan aktif.
+
 ## Definition of done
 
 - Semua acceptance criteria prioritas MVP terpenuhi.
@@ -99,3 +112,5 @@ Acceptance: data dapat dikelola dari Drive/Sheet tanpa redeploy dan tidak ada da
 - Pencarian tidak pernah mengembalikan daftar atau kecocokan parsial.
 - Demo dan production menggunakan konfigurasi terpisah.
 - Recovery untuk sinkronisasi gagal sudah diuji.
+- URL upstream dan secret tidak terdapat pada asset browser atau repository.
+- Pemblokiran klik kanan/Inspect tidak digunakan sebagai klaim keamanan.

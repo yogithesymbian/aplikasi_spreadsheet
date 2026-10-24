@@ -1,6 +1,6 @@
 # Requirements Document — Cek Anggota Online
 
-Status: Draft v2 — CrowdStrike-inspired visual direction  
+Status: v3 — security hardening and server-side proxy
 Tanggal: 24 Oktober 2026  
 Bahasa antarmuka: Indonesia
 
@@ -8,7 +8,7 @@ Bahasa antarmuka: Indonesia
 
 Aplikasi web sederhana untuk memeriksa apakah seseorang tercatat sebagai anggota. Pengunjung dapat melakukan pengecekan menggunakan nama, ID anggota, atau kombinasi keduanya sesuai konfigurasi organisasi. Jika ditemukan, aplikasi menampilkan nama dan status `TERDAFTAR`. Data awal berasal dari Excel milik pemilik aplikasi dan dikelola melalui akun Google Drive pribadi.
 
-Versi demo akan dipublikasikan melalui ChatGPT Sites. Frontend mengikuti pola buildless project `yo_utils`: artefak deploy langsung berada dalam folder `dist/`.
+Website dipublikasikan melalui ChatGPT Sites. Source frontend tetap berupa HTML/CSS/JavaScript sederhana di `web/`, lalu dibungkus Worker ringan saat build agar endpoint sumber dan kontrol keamanan tidak berada di browser. Artefak deploy dihasilkan ke `dist/`.
 
 ## 2. Tujuan
 
@@ -100,6 +100,14 @@ Sebagai pemilik dan anggota, saya ingin data tidak terbuka sebagai daftar publik
 5. THE SYSTEM SHALL menambahkan pembatasan panjang input, validasi tipe, throttling pada UI, dan cache singkat bila sesuai.
 6. Log SHALL NOT merekam nama lengkap mentah; gunakan nilai tersamarkan atau hash bila metrik pencarian diperlukan.
 7. Production SHOULD menggunakan `ID_ONLY` atau `NAME_AND_ID` bila status keanggotaan dianggap data sensitif atau risiko enumerasi nama tinggi.
+8. THE SYSTEM SHALL mengirim pencarian browser hanya ke endpoint same-origin `/api/member`; URL Google Apps Script SHALL disimpan sebagai environment secret hosting dan SHALL NOT hadir di HTML, JavaScript browser, source map, atau repository.
+9. THE SYSTEM SHALL memvalidasi metode, tipe, panjang, dan karakter kontrol pada proxy sebelum menghubungi upstream.
+10. THE SYSTEM SHALL menerapkan timeout upstream, respons error generik, `Cache-Control: no-store` untuk hasil lookup, dan allowlist field respons publik.
+11. THE SYSTEM SHALL menolak request browser cross-site berdasarkan `Origin`/Fetch Metadata bila header tersedia dan SHALL menerapkan rate limit defensif pada endpoint publik.
+12. THE SYSTEM SHALL mengirim Content Security Policy yang membatasi resource dan koneksi ke same-origin, serta header HSTS, anti-clickjacking, MIME sniffing, referrer, dan permissions policy.
+13. THE SYSTEM SHALL NOT menerbitkan source map production.
+14. THE SYSTEM SHALL NOT menganggap pemblokiran klik kanan, shortcut keyboard, atau DevTools sebagai kontrol keamanan karena dapat dilewati dan merusak aksesibilitas.
+15. THE SYSTEM SHALL menganggap HTML/CSS/JavaScript yang dikirim ke browser sebagai materi publik; perlindungan source code dilakukan melalui minimisasi data/logika sensitif, lisensi/hak cipta, dan penyimpanan rahasia di server.
 
 ### US-06 — Responsif dan aksesibel
 
@@ -116,11 +124,11 @@ Sebagai pemilik dan anggota, saya ingin data tidak terbuka sebagai daftar publik
 
 ### US-07 — Demo dan deployment
 
-1. THE SYSTEM SHALL menghasilkan frontend tanpa proses build di folder `dist/`.
-2. THE SYSTEM SHALL memiliki `.openai/hosting.json` dengan static directory `dist` setelah Site dibuat.
+1. THE SYSTEM SHALL mempertahankan source frontend sederhana di `web/` dan menghasilkan Worker ESM production ke `dist/server/index.js`.
+2. THE SYSTEM SHALL memiliki `.openai/hosting.json` untuk Worker hosting tanpa deklarasi static directory.
 3. Demo SHALL menggunakan data dummy yang jelas ditandai dan tidak menggunakan data anggota asli sebelum koneksi Google selesai.
-4. WHEN endpoint Google belum dikonfigurasi, THE SYSTEM SHALL menampilkan mode demo atau pesan konfigurasi, bukan gagal diam-diam.
-5. THE SYSTEM SHALL menyediakan konfigurasi endpoint dan lookup policy terpisah dari logika UI sehingga URL Apps Script atau mode pencarian dapat diganti tanpa redesign.
+4. WHEN environment secret upstream belum dikonfigurasi, THE SYSTEM SHALL mengembalikan pesan layanan belum dikonfigurasi tanpa membocorkan detail internal.
+5. THE SYSTEM SHALL memisahkan environment secret upstream dari konfigurasi browser; lookup policy tetap dapat diubah tanpa redesign.
 
 ## 5. Bentuk data minimum
 
@@ -185,7 +193,7 @@ Backend hanya menerima metode yang diizinkan oleh `LOOKUP_POLICY`. Respons tidak
 ## 8. Metrik penerimaan
 
 - Hasil exact-match normal: target p95 ≤ 2,5 detik pada koneksi seluler wajar.
-- Tidak ada data anggota asli di source map, JavaScript, HTML, atau Network response selain satu hasil cocok.
+- Tidak ada endpoint upstream, secret, atau data anggota asli di source map, JavaScript, atau HTML; Network response hanya boleh memuat satu hasil cocok.
 - Skenario ditemukan, tidak ditemukan, input salah, offline, timeout, dan backend error lulus uji.
 - Perubahan satu baris Google Sheet terlihat pada pencarian berikutnya.
 - Kegagalan impor Excel tidak merusak data aktif terakhir.
