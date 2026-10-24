@@ -1,204 +1,174 @@
-# Panduan Koneksi Google Drive, Excel, dan Sinkronisasi
+# Setup Google Drive — Jalur yang Dipakai
 
-Panduan ini menjelaskan setup yang direncanakan untuk akun Google pribadi. Tidak ada password Google, OAuth token, atau credential yang perlu ditaruh di repository maupun frontend.
+Dokumen ini adalah satu-satunya panduan setup yang perlu diikuti untuk project sekarang.
 
-## Pilihan yang direkomendasikan
+## Keputusan final
 
-Gunakan **Google Sheet sebagai data utama**. Upload Excel satu kali, buka dengan Google Sheets, lalu simpan sebagai Google Sheet. Setelah itu admin menambah dan mengedit anggota langsung di Sheet tersebut.
+Gunakan **Google Sheets sebagai database utama**.
 
-Keuntungannya:
+- File `.xlsx` hanya dipakai sekali sebagai template awal.
+- Setelah dikonversi, tambah dan edit anggota langsung di Google Sheets.
+- Tidak perlu Advanced Drive API.
+- Tidak perlu trigger sinkronisasi 15 menit.
+- Tidak perlu mengatur `Import_Staging` atau `Sync_Log`.
+- `updated_at` terisi otomatis oleh Apps Script.
 
-- perubahan langsung tersedia bagi API tanpa proses konversi terjadwal;
-- lebih mudah divalidasi dan dipulihkan melalui version history;
-- lebih sedikit kemungkinan sinkronisasi gagal;
-- tetap berada di akun Google Drive pribadi.
+`Import_Staging` dan `Sync_Log` adalah tab internal tersembunyi. Abaikan keduanya. Mode Excel-master yang memakai tab tersebut tidak digunakan pada setup ini.
 
-Gunakan sinkronisasi `.xlsx` berkala hanya bila Excel benar-benar harus tetap menjadi master.
+## Bagian 1 — Menyiapkan spreadsheet
 
-## A. Setup Google Sheet sebagai master
+Jika kamu sudah menjalankan `setupProject()` dan melihat toast `Template siap`, lewati bagian ini dan lanjut ke **Bagian 2**.
 
-### 1. Siapkan file
+1. Upload [`template/template-data-anggota.xlsx`](../template/template-data-anggota.xlsx) ke Google Drive.
+2. Klik kanan file → `Open with → Google Sheets`.
+3. Pilih `File → Save as Google Sheets`.
+4. Dari Google Sheet hasil konversi, buka `Extensions → Apps Script`.
+5. Hapus isi `Code.gs` bawaan.
+6. Salin seluruh isi [`apps-script/Code.gs`](../apps-script/Code.gs) ke editor.
+7. Klik Save.
+8. Pada pilihan function, pilih `setupProject`.
+9. Klik Run dan setujui permission Google.
+10. Kembali ke spreadsheet dan refresh halaman.
 
-1. Masuk ke akun Google pribadi yang akan menjadi pemilik aplikasi.
-2. Upload file `.xlsx` ke Google Drive.
-3. Buka file dengan Google Sheets.
-4. Pilih `File → Save as Google Sheets`.
-5. Ganti nama tab data menjadi `Anggota`.
-6. Tambahkan tab `Import_Staging` dan `Sync_Log`.
+Hasil yang benar:
 
-Header baris pertama tab `Anggota`:
+- tab `Anggota` terlihat;
+- menu `Cek Anggota` muncul;
+- kolom `status` mempunyai pilihan `AKTIF` dan `NONAKTIF`;
+- tab `Import_Staging` dan `Sync_Log` tersembunyi;
+- mengubah ID, nama, atau status membuat `updated_at` berubah otomatis.
 
-```text
-id_anggota | nama | status | updated_at | catatan_internal
-```
+Mulai sekarang, edit hanya tab `Anggota`.
 
-Aturan:
+## Bagian 2 — Deploy Apps Script sebagai API
 
-- `id_anggota` unik, tidak kosong, disimpan sebagai **Plain text**, dan mempertahankan angka nol di depan;
-- `nama` berisi nama yang boleh ditampilkan ke pencari;
-- `status` memakai `AKTIF` atau `NONAKTIF`;
-- `updated_at` menggunakan tanggal/waktu ISO 8601;
-- `catatan_internal` opsional dan tidak pernah dikirim ke website.
+Ini adalah langkah berikutnya setelah setup spreadsheet selesai.
 
-Jangan ubah sharing Sheet menjadi `Anyone with the link`. Sheet tetap private; Apps Script mendapat akses karena berjalan sebagai pemilik.
+1. Buka kembali `Extensions → Apps Script`.
+2. Klik `Deploy → New deployment`.
+3. Di samping `Select type`, klik ikon pengaturan lalu pilih `Web app`.
+4. Isi description, misalnya `Cek Anggota API v1`.
+5. Pilih `Execute as: Me`.
+6. Pada `Who has access`, pilih opsi yang mengizinkan pengunjung tanpa login, biasanya `Anyone`.
+7. Klik `Deploy` dan setujui permission bila diminta.
+8. Salin **Web app URL** yang berakhir dengan `/exec`.
 
-### 2. Buat Apps Script
+Google mendokumentasikan alur deployment melalui `Deploy → New deployment → Web app`, dan mode `Execute as me` menjalankan script sebagai pemilik. Lihat [dokumentasi resmi Apps Script Web Apps](https://developers.google.com/apps-script/guides/web).
 
-1. Dari Sheet, buka `Extensions → Apps Script`.
-2. Buat modul lookup, validasi, dan opsional sinkronisasi sesuai folder target `apps-script/` pada design spec.
-3. Buka `Project Settings → Script Properties`.
-4. Tambahkan `SPREADSHEET_ID`, `ACTIVE_SHEET_NAME=Anggota`, serta salah satu `LOOKUP_POLICY=NAME_ONLY`, `ID_ONLY`, `NAME_OR_ID`, atau `NAME_AND_ID`.
-5. Tambahkan `MEMBER_ID_PATTERN` bila organisasi mempunyai format ID khusus.
-6. Jangan pernah menyalin OAuth token ke source. Apps Script meminta izin Drive/Sheets kepada pemilik ketika fungsi pertama dijalankan.
+Jangan memakai URL `/dev`; URL tersebut hanya untuk editor. Gunakan URL production `/exec`.
 
-ID spreadsheet berasal dari URL:
+## Bagian 3 — Tes endpoint
 
-```text
-https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit
-```
-
-ID ini disimpan di Script Properties, bukan `dist/config.js`.
-
-### 3. Deploy lookup sebagai Web App
-
-1. Klik `Deploy → New deployment`.
-2. Pilih type `Web app`.
-3. Set `Execute as` ke akun pemilik/deployer.
-4. Pilih akses yang memungkinkan pengunjung target membuka aplikasi tanpa login. Untuk website publik, ini biasanya akses publik/anonymous bila tersedia pada jenis akun.
-5. Authorize akses yang diminta.
-6. Salin URL production yang berakhir `/exec`.
-7. Simpan URL `/exec` sebagai endpoint publik frontend. URL endpoint boleh terlihat; credential dan Sheet tetap tidak boleh terlihat.
-
-Google menjelaskan bahwa Web App memakai fungsi `doGet(e)` atau `doPost(e)`, dan identitas eksekusinya dapat ditetapkan sebagai deployer. Lihat dokumentasi resmi [Apps Script Web Apps](https://developers.google.com/apps-script/guides/web) dan [web app manifest](https://developers.google.com/apps-script/manifest/web-app-api-executable).
-
-### 4. Uji
-
-- Buka URL `/exec?method=name&name=Nama%20Dummy` dan `/exec?method=id&memberId=AGT-000001` di incognito sesuai lookup policy.
-- Pastikan hasil hanya memuat satu nama cocok dan status.
-- Pastikan ID pada respons/halaman disamarkan secara default.
-- Bila memakai `NAME_AND_ID`, pastikan nama benar + ID milik orang lain tetap menghasilkan respons generik `Data tidak ditemukan`.
-- Cari nama yang tidak ada; pastikan tidak ada suggestion/list.
-- Ubah nama dummy di Sheet, tunggu cache singkat bila digunakan, lalu ulangi pencarian.
-- Buka DevTools Network dan pastikan tidak ada respons berisi seluruh tabel.
-
-## B. Jika Excel harus tetap menjadi master
-
-Gunakan satu file `.xlsx` dengan ID tetap di Drive. Lebih aman mengedit file yang sama daripada mengunggah file dengan nama sama tetapi ID baru. Bila workflow mengharuskan replace file, admin juga harus memperbarui `SOURCE_XLSX_FILE_ID`.
-
-### 1. Konfigurasi
-
-Tambahkan Script Properties:
+Gunakan data yang memang ada pada tab `Anggota`. Bila baris dummy belum dihapus, contoh pengujian:
 
 ```text
-SOURCE_XLSX_FILE_ID=<id file Excel>
-SPREADSHEET_ID=<id Google Sheet tujuan>
-ACTIVE_SHEET_NAME=Anggota
-STAGING_SHEET_NAME=Import_Staging
-LOOKUP_POLICY=NAME_ONLY|ID_ONLY|NAME_OR_ID|NAME_AND_ID
-MEMBER_ID_PATTERN=<pola ID organisasi>
+WEB_APP_URL/exec?method=name&name=Siti%20Rahmawati
 ```
 
-Aktifkan `Services → Drive API` pada Apps Script. Advanced Drive service memberi fitur Drive API tambahan dan perlu diaktifkan; lihat [Advanced Drive Service](https://developers.google.com/apps-script/advanced/drive).
+dan:
 
-### 2. Alur sinkronisasi aman
+```text
+WEB_APP_URL/exec?method=id&memberId=AGT-000123
+```
 
-Implementasi `syncExcelToSheet()` harus:
+Respons yang benar:
 
-1. Mengambil metadata `modifiedTime` file Excel.
-2. Berhenti bila versi sama dengan sinkronisasi sukses terakhir.
-3. Mengambil blob Excel dan mengimpornya sebagai spreadsheet sementara.
-4. Membaca sheet pertama dan memetakan header secara case-insensitive.
-5. Menulis hasil ke `Import_Staging`.
-6. Memvalidasi required field, status, ID unik/format ID, nama normalisasi, dan jumlah baris wajar. Nama duplikat boleh dipertahankan hanya bila lookup policy dapat menyelesaikannya dengan ID tanpa respons ambigu.
-7. Mengambil script lock.
-8. Mengganti isi `Anggota` hanya jika seluruh validasi lulus.
-9. Mencatat hasil ke `Sync_Log`.
-10. Menghapus file sementara dan melepas lock pada blok `finally`.
+```json
+{
+  "ok": true,
+  "found": true,
+  "displayName": "Siti Rahmawati",
+  "maskedMemberId": "AGT-•••123",
+  "status": "TERDAFTAR"
+}
+```
 
-Jika langkah 3–8 gagal, `Anggota` tidak boleh disentuh. Ini menjaga last-known-good.
+Tes URL `/exec` melalui jendela incognito. Jika incognito meminta login Google, periksa kembali pilihan `Who has access` pada deployment.
 
-### 3. Trigger otomatis
+## Bagian 4 — Hubungkan API ke website
 
-1. Buka menu `Triggers` di Apps Script.
-2. Klik `Add Trigger`.
-3. Pilih fungsi `syncExcelToSheet`.
-4. Event source: `Time-driven`.
-5. Pilih interval 5–15 menit sesuai kebutuhan dan kuota.
-6. Simpan dan authorize.
+Setelah kedua URL tes mengembalikan JSON yang benar:
 
-Installable trigger berjalan menggunakan akun pembuat trigger dan dapat dijalankan berkala. Google mencatat waktu eksekusi dapat sedikit bergeser dan trigger tunduk pada kuota; lihat [Installable Triggers](https://developers.google.com/apps-script/guides/triggers/installable).
+1. Buka [`dist/config.js`](../dist/config.js).
+2. Ubah:
 
-### 4. Operasional admin
+```js
+mode: "demo",
+endpoint: "",
+```
 
-Untuk menambah/edit data:
+menjadi:
 
-- Mode A: edit langsung tab `Anggota`; selesai.
-- Mode B: edit file Excel yang sama di Drive, simpan, lalu tunggu interval trigger.
+```js
+mode: "api",
+endpoint: "https://script.google.com/macros/s/DEPLOYMENT_ID/exec",
+```
 
-Untuk mengecek sinkronisasi Mode B:
+3. Jangan mengubah `lookupPolicy` kecuali memang ingin mengganti metode pencarian.
+4. Jalankan test lokal dan deploy ulang website.
 
-- lihat baris terakhir `Sync_Log`;
-- lihat `Executions` pada Apps Script bila status gagal;
-- jangan menghapus data `Anggota` secara manual ketika impor gagal;
-- perbaiki Excel dan jalankan `syncExcelToSheet` manual untuk retry.
+URL `/exec` bukan password dan memang akan terlihat oleh browser. Jangan pernah memasukkan password, OAuth token, atau isi database ke `config.js`.
 
-Google mengirim notifikasi error untuk kegagalan installable trigger dan menyediakan detail pada halaman Executions.
+Jika kamu ingin aku mengerjakan Bagian 4 dan deploy ulang, kirimkan Web app URL `/exec` yang sudah berhasil dites.
 
-## C. Keamanan akun pribadi
+## Cara mengelola anggota setelah live
 
-- Aktifkan 2-Step Verification pada akun Google pemilik.
-- Jangan membagikan akses edit Sheet/Script kecuali diperlukan.
-- Jangan menaruh password, token, cookie, atau hasil export anggota dalam Git.
-- Jangan menjadikan file Sheet/Excel public.
-- Web App publik hanya boleh menyediakan lookup read-only; jangan membuat `doPost` untuk edit data pada MVP.
-- Jangan mencatat nama query mentah ke `Sync_Log` atau execution log.
-- Gunakan data dummy ketika meminta bantuan/debugging melalui chat.
-- Bila status keanggotaan sensitif, gunakan `ID_ONLY` atau `NAME_AND_ID` sebelum go-live.
-- Jangan menulis ID anggota lengkap ke log; bila perlu debugging, gunakan bentuk tersamarkan atau hash.
+### Menambah anggota
 
-## D. Update deployment Apps Script
+Tambahkan baris pada tab `Anggota`:
 
-Perubahan source Apps Script tidak otomatis mengubah deployment production.
+```text
+AGT-000999 | Nama Anggota | AKTIF | otomatis | catatan opsional
+```
 
-1. Simpan perubahan.
-2. Buka `Deploy → Manage deployments`.
-3. Edit deployment aktif dan buat/select versi baru.
-4. Deploy.
-5. Uji kembali URL `/exec` yang production.
+Jangan mengetik kolom `updated_at`; script akan mengisinya.
 
-URL `/dev` hanya untuk editor script dan selalu memakai kode terbaru; jangan pasang URL `/dev` ke frontend production.
+### Mengubah anggota
 
-## E. Troubleshooting
+Edit ID, nama, atau status. `updated_at` otomatis diperbarui.
 
-### Pengunjung diminta login Google
+### Menonaktifkan anggota
 
-Periksa access setting deployment Web App. Akun organisasi tertentu dapat membatasi anonymous access. Jika akun pribadi juga tidak menyediakan setting yang diperlukan, backend perlu dipindahkan ke Worker/API lain.
+Ubah status menjadi `NONAKTIF`. Data tersebut tidak akan dianggap terdaftar oleh website.
 
-### Data lama masih muncul
+### Menghapus anggota
 
-Periksa cache Apps Script, `modifiedTime`, baris terakhir `Sync_Log`, dan deployment version. Pada Mode A, edit Sheet tidak memerlukan redeploy; perubahan kode Apps Script memerlukannya.
+Hapus baris yang bersangkutan. Jangan menyisakan ID duplikat.
 
-### Sinkronisasi berhenti
+## Troubleshooting
 
-Buka `Apps Script → Executions`, baca error terakhir, pastikan trigger masih aktif, file ID belum berubah, dan izin Drive belum dicabut.
+### updated_at tidak berubah
 
-### Nama atau ID ada tetapi tidak ditemukan
+- Pastikan script dibuat melalui `Extensions → Apps Script` dari spreadsheet yang benar.
+- Pastikan fungsi bernama `onEdit` masih ada.
+- Refresh Google Sheets setelah menjalankan `setupProject()`.
+- Edit salah satu kolom A–C, bukan kolom `updated_at`.
 
-Periksa `status=AKTIF`, lookup policy, format ID, tipe kolom ID sebagai Plain text, spasi/karakter Unicode, duplikat nama normalisasi, dan header kolom. Jangan mengaktifkan fuzzy search sebagai solusi otomatis; perbaiki data atau gunakan ID anggota.
+### Hasil selalu tidak ditemukan
 
-### Trafik mulai tinggi
+- Pastikan status anggota `AKTIF`.
+- Pastikan ID mengikuti format `AGT-000123`.
+- Pastikan ejaan nama sama; pencarian menggunakan exact-match.
+- Pastikan deployment memakai kode versi terbaru.
 
-Pantau error kuota dan latensi. Apps Script cocok untuk MVP/traffic ringan. Jika limit mulai tercapai, pindahkan lookup ke backend Worker dengan database dan rate limiting server-side tanpa mengubah UI utama.
+### Kode diubah tetapi API masih memakai versi lama
 
-## F. Checklist handoff
+1. Klik `Deploy → Manage deployments`.
+2. Edit deployment Web App.
+3. Pilih atau buat version baru.
+4. Deploy kembali.
 
-- [ ] Pemilik akun dan recovery email tercatat secara privat.
-- [ ] Spreadsheet dan Excel tidak public.
-- [ ] Script Properties terisi.
-- [ ] Lookup policy, pola ID, dan masking telah diuji.
-- [ ] Web App `/exec` berhasil dari incognito.
-- [ ] Endpoint hanya read-only dan exact-match.
-- [ ] Trigger Mode B aktif dan sukses minimal satu kali.
-- [ ] Import invalid terbukti tidak merusak `Anggota`.
-- [ ] Tidak ada credential/data anggota di repository atau `dist/`.
-- [ ] Admin tahu cara edit, melihat log, retry, dan update deployment.
+### Opsi Anyone tidak tersedia
+
+Akun atau kebijakan Google Workspace mungkin melarang akses anonymous. Jangan mengubah Sheet menjadi public. Gunakan akun yang mengizinkan Web App anonymous atau pindahkan API ke backend lain.
+
+## Checklist selesai
+
+- [ ] `setupProject()` sudah dijalankan.
+- [ ] Edit data membuat `updated_at` berubah otomatis.
+- [ ] Web App sudah di-deploy sebagai pemilik.
+- [ ] URL `/exec` berhasil dibuka dari incognito.
+- [ ] Pencarian nama menghasilkan JSON yang benar.
+- [ ] Pencarian ID menghasilkan JSON yang benar.
+- [ ] URL `/exec` sudah dimasukkan ke `dist/config.js`.
+- [ ] Website sudah di-deploy ulang.

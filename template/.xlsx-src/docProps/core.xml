@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:title>Template Data Anggota</dc:title>
+  <dc:subject>Template upload Google Drive untuk aplikasi Cek Anggota</dc:subject>
+  <dc:creator>Cek Anggota</dc:creator>
+  <cp:keywords>anggota, template, Google Sheets</cp:keywords>
+  <dc:description>Edit tab Anggota. updated_at diisi otomatis setelah Apps Script setupProject dijalankan.</dc:description>
+  <dcterms:created xsi:type="dcterms:W3CDTF">2026-10-24T08:00:00Z</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2026-10-24T08:00:00Z</dcterms:modified>
+</cp:coreProperties>

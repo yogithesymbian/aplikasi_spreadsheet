@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews><sheetView workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="22"/>
+  <cols><col min="1" max="1" width="4" customWidth="1"/><col min="2" max="2" width="95" customWidth="1"/></cols>
+  <sheetData>
+    <row r="1" ht="34" customHeight="1"><c r="B1" t="inlineStr" s="4"><is><t>TEMPLATE DATA ANGGOTA</t></is></c></row>
+    <row r="3"><c r="B3" t="inlineStr"><is><t>1. Upload file ini ke Google Drive.</t></is></c></row>
+    <row r="4"><c r="B4" t="inlineStr"><is><t>2. Buka dengan Google Sheets, lalu pilih File → Save as Google Sheets.</t></is></c></row>
+    <row r="5"><c r="B5" t="inlineStr"><is><t>3. Buka Extensions → Apps Script dan tempel isi apps-script/Code.gs.</t></is></c></row>
+    <row r="6"><c r="B6" t="inlineStr"><is><t>4. Jalankan setupProject() satu kali dan izinkan akses.</t></is></c></row>
+    <row r="7"><c r="B7" t="inlineStr"><is><t>5. Setelah itu edit hanya tab Anggota.</t></is></c></row>
+    <row r="9"><c r="B9" t="inlineStr"><is><t>updated_at akan diisi otomatis ketika kolom id_anggota, nama, atau status diedit.</t></is></c></row>
+    <row r="10"><c r="B10" t="inlineStr"><is><t>Kolom catatan_internal boleh dikosongkan dan tidak pernah ditampilkan pada website.</t></is></c></row>
+    <row r="11"><c r="B11" t="inlineStr"><is><t>Baris contoh wajib dihapus atau diganti sebelum memakai data asli.</t></is></c></row>
+    <row r="13"><c r="B13" t="inlineStr"><is><t>Import_Staging dan Sync_Log adalah tab internal. Keduanya disembunyikan dan tidak perlu diedit.</t></is></c></row>
+  </sheetData>
+</worksheet>

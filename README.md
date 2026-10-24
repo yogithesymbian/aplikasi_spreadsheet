@@ -35,11 +35,12 @@ Buka `http://localhost:4173`. Data demo yang aktif:
 
 ## Menghubungkan data asli
 
-1. Ikuti [panduan Google Drive dan Excel](docs/google-drive-excel-sync.md).
-2. Salin source dalam `apps-script/` ke project Apps Script.
-3. Deploy Web App dan uji URL `/exec` dari incognito.
-4. Ubah `mode` pada `dist/config.js` menjadi `api` dan isi `endpoint` dengan URL `/exec`.
-5. Jalankan test dan deploy ulang Site.
+1. Upload [template Excel siap pakai](template/template-data-anggota.xlsx) ke Google Drive dan konversi menjadi Google Sheets.
+2. Salin `apps-script/Code.gs` ke Apps Script yang dibuka dari spreadsheet tersebut.
+3. Jalankan `setupProject()` satu kali; timestamp, dropdown, tab internal, dan Script Properties disiapkan otomatis.
+4. Deploy Web App dan uji URL `/exec` dari incognito.
+5. Ubah `mode` pada `dist/config.js` menjadi `api` dan isi `endpoint` dengan URL `/exec`.
+6. Jalankan test dan deploy ulang Site.
 
 Jangan memasukkan data anggota asli, credential, atau token ke repository.
 

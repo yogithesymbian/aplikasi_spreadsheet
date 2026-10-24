@@ -1,5 +1,112 @@
 const LOOKUP_POLICIES = ['NAME_ONLY', 'ID_ONLY', 'NAME_OR_ID', 'NAME_AND_ID'];
 
+/**
+ * Jalankan satu kali setelah file template dikonversi menjadi Google Sheets.
+ * Fungsi ini menyiapkan sheet, dropdown, format, properti, dan tab internal.
+ */
+function setupProject() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (!spreadsheet) throw new Error('Buka Apps Script dari file Google Sheets melalui Extensions → Apps Script.');
+
+  const headers = ['id_anggota', 'nama', 'status', 'updated_at', 'catatan_internal'];
+  const anggota = spreadsheet.getSheetByName('Anggota') || spreadsheet.insertSheet('Anggota');
+  anggota.getRange(1, 1, 1, headers.length).setValues([headers]);
+  anggota.setFrozenRows(1);
+  anggota.getRange('A:A').setNumberFormat('@');
+  anggota.getRange('D:D').setNumberFormat('@');
+  anggota.getRange(1, 1, 1, headers.length)
+    .setBackground('#080808')
+    .setFontColor('#FFFFFF')
+    .setFontWeight('bold');
+  anggota.setColumnWidth(1, 150);
+  anggota.setColumnWidth(2, 230);
+  anggota.setColumnWidth(3, 120);
+  anggota.setColumnWidth(4, 220);
+  anggota.setColumnWidth(5, 260);
+
+  const statusRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(['AKTIF', 'NONAKTIF'], true)
+    .setAllowInvalid(false)
+    .setHelpText('Pilih AKTIF atau NONAKTIF.')
+    .build();
+  anggota.getRange(2, 3, Math.max(anggota.getMaxRows() - 1, 1), 1).setDataValidation(statusRule);
+
+  const staging = ensureInternalSheet_(spreadsheet, 'Import_Staging', headers);
+  const syncLog = ensureInternalSheet_(spreadsheet, 'Sync_Log', ['timestamp', 'source', 'status', 'row_count', 'message']);
+  if (!staging.isSheetHidden()) staging.hideSheet();
+  if (!syncLog.isSheetHidden()) syncLog.hideSheet();
+
+  const properties = PropertiesService.getScriptProperties();
+  properties.setProperties({
+    SPREADSHEET_ID: spreadsheet.getId(),
+    ACTIVE_SHEET_NAME: 'Anggota',
+    LOOKUP_POLICY: properties.getProperty('LOOKUP_POLICY') || 'NAME_OR_ID',
+    MEMBER_ID_PATTERN: properties.getProperty('MEMBER_ID_PATTERN') || '^[A-Z]{3}-[0-9]{6}$',
+    DATA_VERSION: String(Date.now())
+  });
+
+  fillMissingTimestamps_(anggota);
+  spreadsheet.setActiveSheet(anggota);
+  spreadsheet.toast('Template siap. Edit hanya tab Anggota.', 'Cek Anggota', 8);
+  return 'SETUP_OK';
+}
+
+/** Mengisi updated_at otomatis setiap ID, nama, atau status diedit. */
+function onEdit(event) {
+  if (!event || !event.range) return;
+  const range = event.range;
+  const sheet = range.getSheet();
+  if (sheet.getName() !== 'Anggota' || range.getRow() < 2) return;
+
+  const firstColumn = range.getColumn();
+  const lastColumn = range.getLastColumn();
+  if (firstColumn > 3 || lastColumn < 1) return;
+
+  const firstRow = Math.max(range.getRow(), 2);
+  const lastRow = range.getLastRow();
+  for (let row = firstRow; row <= lastRow; row += 1) {
+    const dataRange = sheet.getRange(row, 1, 1, 3);
+    const values = dataRange.getDisplayValues()[0];
+    const memberId = normalizeMemberId_(values[0]);
+    const name = String(values[1] || '').trim().replace(/\s+/g, ' ');
+    const status = String(values[2] || '').trim().toUpperCase();
+
+    if (memberId !== values[0]) sheet.getRange(row, 1).setValue(memberId);
+    if (name !== values[1]) sheet.getRange(row, 2).setValue(name);
+    if (status !== values[2]) sheet.getRange(row, 3).setValue(status);
+
+    const hasData = memberId || name || status;
+    sheet.getRange(row, 4).setValue(hasData ? new Date().toISOString() : '');
+  }
+
+  PropertiesService.getScriptProperties().setProperty('DATA_VERSION', String(Date.now()));
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Cek Anggota')
+    .addItem('Setup / perbaiki template', 'setupProject')
+    .addToUi();
+}
+
+function ensureInternalSheet_(spreadsheet, name, headers) {
+  const sheet = spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  sheet.setFrozenRows(1);
+  return sheet;
+}
+
+function fillMissingTimestamps_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const values = sheet.getRange(2, 1, lastRow - 1, 4).getDisplayValues();
+  const now = new Date().toISOString();
+  const timestamps = values.map(function (row) {
+    return [row[3] || (row[0] || row[1] || row[2] ? now : '')];
+  });
+  sheet.getRange(2, 4, timestamps.length, 1).setValues(timestamps);
+}
+
 function doGet(event) {
   try {
     const params = (event && event.parameter) || {};
