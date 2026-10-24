@@ -1,6 +1,8 @@
 # Cek Anggota Online
 
-Repository ini sementara berisi spesifikasi produk dan panduan integrasi untuk aplikasi pengecekan status anggota melalui nama, ID anggota, atau kombinasi keduanya.
+Implementasi aplikasi pengecekan status anggota melalui nama, ID anggota, atau kombinasi keduanya. Frontend demo sudah dipublikasikan sebagai ChatGPT Site private; backend Google Apps Script tersedia untuk disambungkan ke akun Google pemilik.
+
+Demo private: <https://cek-anggota-online.jaunty-jay-1068.chatgpt.site>
 
 ## Dokumen utama
 
@@ -19,4 +21,26 @@ Repository ini sementara berisi spesifikasi produk dan panduan integrasi untuk a
 - File Excel lama dapat diimpor sekali, atau dipertahankan sebagai sumber dengan sinkronisasi terjadwal.
 - Demo pertama dipublikasikan sebagai ChatGPT Site dengan data dummy; akun Google pribadi disambungkan setelah pemilik melakukan deployment Apps Script.
 
-Status: **specification ready, implementation not started**.
+## Menjalankan lokal
+
+```bash
+npm test
+npm run serve
+```
+
+Buka `http://localhost:4173`. Data demo yang aktif:
+
+- Nama: `Siti Rahmawati`
+- ID anggota: `AGT-000123`
+
+## Menghubungkan data asli
+
+1. Ikuti [panduan Google Drive dan Excel](docs/google-drive-excel-sync.md).
+2. Salin source dalam `apps-script/` ke project Apps Script.
+3. Deploy Web App dan uji URL `/exec` dari incognito.
+4. Ubah `mode` pada `dist/config.js` menjadi `api` dan isi `endpoint` dengan URL `/exec`.
+5. Jalankan test dan deploy ulang Site.
+
+Jangan memasukkan data anggota asli, credential, atau token ke repository.
+
+Status: **frontend demo dan source backend selesai; koneksi akun Google pribadi menunggu setup pemilik**.
