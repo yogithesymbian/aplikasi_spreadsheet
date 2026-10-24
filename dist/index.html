@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f0e8" />
+    <meta
+      name="description"
+      content="Periksa status keanggotaan menggunakan nama lengkap atau ID anggota."
+    />
+    <title>Cek Anggota — Periksa status keanggotaan</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/config.js" defer></script>
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#form-check">Langsung ke pencarian</a>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Cek Anggota, halaman utama">
+        <span class="brand-mark" aria-hidden="true">CA</span>
+        <span data-organization-name>Cek Anggota</span>
+      </a>
+      <a class="header-link" href="#cara-cek">Cara cek</a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">CEK KEANGGOTAAN ONLINE</p>
+          <h1 id="hero-title">Pastikan data Anda sudah terdaftar.</h1>
+          <p class="hero-lead">
+            Masukkan nama lengkap atau ID anggota sesuai data pendaftaran. Hasil tersedia
+            langsung, tanpa perlu menghubungi admin terlebih dahulu.
+          </p>
+          <ul class="trust-list" aria-label="Informasi layanan">
+            <li><span aria-hidden="true">01</span> Pencarian exact-match</li>
+            <li><span aria-hidden="true">02</span> Tanpa menampilkan daftar anggota</li>
+            <li><span aria-hidden="true">03</span> Nyaman dari HP maupun PC</li>
+          </ul>
+        </div>
+
+        <section class="lookup-card" aria-labelledby="lookup-title">
+          <div class="card-heading">
+            <div>
+              <p class="step-label">PENCARIAN DATA</p>
+              <h2 id="lookup-title">Cek status anggota</h2>
+            </div>
+            <span class="demo-badge" id="demo-badge" hidden>Mode demo</span>
+          </div>
+
+          <div class="method-switcher" id="method-switcher" role="tablist" aria-label="Metode pencarian">
+            <button
+              class="method-tab is-active"
+              id="tab-name"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-name"
+              data-method="name"
+            >Nama lengkap</button>
+            <button
+              class="method-tab"
+              id="tab-id"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-id"
+              tabindex="-1"
+              data-method="id"
+            >ID anggota</button>
+          </div>
+
+          <form id="form-check" novalidate>
+            <div class="field" id="panel-name" role="tabpanel" aria-labelledby="tab-name">
+              <label for="member-name">Nama lengkap</label>
+              <input
+                id="member-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                maxlength="120"
+                placeholder="Contoh: Siti Rahmawati"
+                aria-describedby="name-help name-error"
+              />
+              <p class="field-help" id="name-help">Gunakan ejaan sesuai data pendaftaran.</p>
+              <p class="field-error" id="name-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field" id="panel-id" role="tabpanel" aria-labelledby="tab-id" hidden>
+              <label for="member-id">ID anggota</label>
+              <input
+                id="member-id"
+                name="memberId"
+                type="text"
+                autocomplete="off"
+                autocapitalize="characters"
+                maxlength="64"
+                placeholder="Contoh: AGT-000123"
+                aria-describedby="id-help id-error"
+              />
+              <p class="field-help" id="id-help">Masukkan ID lengkap, termasuk tanda hubung.</p>
+              <p class="field-error" id="id-error" aria-live="polite"></p>
+            </div>
+
+            <button class="primary-button" id="submit-button" type="submit">
+              <span id="submit-label">Cek status</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 12h14m-5-5 5 5-5 5" />
+              </svg>
+            </button>
+          </form>
+
+          <p class="privacy-note">
+            Sistem hanya memeriksa kecocokan tepat dan tidak menampilkan daftar anggota.
+          </p>
+
+          <section class="result-panel" id="result-panel" tabindex="-1" aria-labelledby="result-title" hidden>
+            <div class="result-icon" id="result-icon" aria-hidden="true">✓</div>
+            <div>
+              <p class="result-label" id="result-label">STATUS KEANGGOTAAN</p>
+              <h2 id="result-title">Terdaftar</h2>
+              <p class="result-name" id="result-name"></p>
+              <p class="result-id" id="result-id"></p>
+              <p class="result-message" id="result-message"></p>
+              <button class="secondary-button" id="search-again" type="button">Cek data lain</button>
+            </div>
+          </section>
+
+          <div class="demo-hint" id="demo-hint" hidden>
+            <strong>Data contoh untuk mencoba</strong>
+            <span>Nama: Siti Rahmawati</span>
+            <span>ID: AGT-000123</span>
+          </div>
+
+          <div class="status-announcer visually-hidden" id="status-announcer" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="process-section" id="cara-cek" aria-labelledby="process-title">
+        <div class="section-heading">
+          <p class="eyebrow">CARA CEK</p>
+          <h2 id="process-title">Tiga langkah, hasil langsung terlihat.</h2>
+        </div>
+        <ol class="process-list">
+          <li>
+            <span class="process-number">01</span>
+            <div><h3>Pilih metode</h3><p>Gunakan nama lengkap atau ID anggota yang Anda miliki.</p></div>
+          </li>
+          <li>
+            <span class="process-number">02</span>
+            <div><h3>Masukkan data</h3><p>Ketik persis seperti pada formulir atau kartu keanggotaan.</p></div>
+          </li>
+          <li>
+            <span class="process-number">03</span>
+            <div><h3>Periksa hasil</h3><p>Sistem menampilkan satu hasil tanpa membuka database anggota.</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="info-section" aria-labelledby="info-title">
+        <div>
+          <p class="eyebrow">TIDAK MENEMUKAN DATA?</p>
+          <h2 id="info-title">Periksa ejaan sebelum menghubungi admin.</h2>
+        </div>
+        <p>
+          Pastikan tidak ada singkatan atau salah ketik. Status “data tidak ditemukan” tidak selalu
+          berarti Anda belum menjadi anggota—data mungkin sedang diperbarui atau menggunakan ejaan berbeda.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="current-year"></span> <span data-organization-name>Cek Anggota</span></span>
+      <span>Layanan pengecekan data anggota</span>
+    </footer>
+  </body>
+</html>
