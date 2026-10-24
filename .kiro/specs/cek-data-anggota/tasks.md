@@ -1,6 +1,6 @@
 # Implementation Plan — Cek Anggota Online
 
-Status: Ready for implementation  
+Status: UI redesign implemented; production data connection pending  
 Depends on: `requirements.md`, `design.md`
 
 Setiap task dianggap selesai hanya setelah acceptance check di bawahnya terpenuhi.
@@ -45,25 +45,30 @@ Acceptance: perubahan Excel masuk otomatis; file rusak atau schema salah tidak m
 
 ## Phase 3 — Frontend `dist/`
 
-- [ ] 3.1 Buat semantic HTML untuk header, hero, form, result, cara cek, privasi, dan footer.
-- [ ] 3.2 Implementasikan responsive CSS dan token visual.
-- [ ] 3.3 Implementasikan pilihan metode nama/ID dan layout dua input untuk `NAME_AND_ID`.
-- [ ] 3.4 Implementasikan state machine UI dan adapter endpoint berdasarkan `LOOKUP_POLICY`.
-- [ ] 3.5 Tambahkan validasi, timeout, abort/ignore stale request, retry, dan offline state.
-- [ ] 3.6 Tambahkan focus management, `aria-live`, error association, dan reduced-motion support.
-- [ ] 3.7 Buat mode demo menggunakan data dummy untuk nama dan ID tanpa meniru data anggota asli.
-- [ ] 3.8 Pastikan output backend hanya masuk melalui `textContent` dan ID hasil dimasking.
+- [x] 3.1 Refactor semantic HTML untuk utility bar, header gelap, hero, lookup panel, proof strip, cara cek, bantuan, dan footer.
+- [x] 3.2 Ganti token hijau/hangat menjadi sistem hitam-putih-merah sesuai `design.md`, sambil mempertahankan warna status semantik.
+- [x] 3.3 Implementasikan pilihan metode nama/ID dan layout dua input untuk `NAME_AND_ID`.
+- [x] 3.4 Implementasikan state machine UI dan adapter endpoint berdasarkan `LOOKUP_POLICY`.
+- [x] 3.5 Tambahkan validasi, timeout, abort/ignore stale request, retry, dan offline state.
+- [x] 3.6 Tambahkan focus management, `aria-live`, error association, dan reduced-motion support.
+- [x] 3.7 Buat mode demo menggunakan data dummy untuk nama dan ID tanpa meniru data anggota asli.
+- [x] 3.8 Pastikan output backend hanya masuk melalui `textContent` dan ID hasil dimasking.
+- [x] 3.9 Buat dekorasi data-grid/garis abstrak sendiri menggunakan CSS atau SVG repo-native; jangan memakai aset CrowdStrike.
+- [x] 3.10 Terapkan headline display responsif, CTA merah 8px, section gelap/terang, dan layout 7/5 kolom.
+- [x] 3.11 Pastikan tidak ada logo, font proprietary, copy, atau trade dress CrowdStrike yang disalin.
 
-Acceptance: seluruh state bekerja di 320 px, mobile, dan desktop; keyboard-only flow berhasil.
+Acceptance: seluruh state bekerja di 320 px, mobile, dan desktop; keyboard-only flow berhasil; lookup terlihat pada first viewport desktop; hasil visual sesuai acceptance section 5.9 pada `design.md`.
 
 ## Phase 4 — Test dan security review
 
-- [ ] 4.1 Unit test normalisasi/validasi nama dan ID, termasuk nol di depan.
+- [x] 4.1 Unit test normalisasi/validasi nama dan ID, termasuk nol di depan.
 - [ ] 4.2 Integration test keempat lookup policy, found, not-found, inactive, duplicate, malformed response, timeout, dan offline.
-- [ ] 4.3 Periksa source/bundle/network agar database, token, dan Sheet ID privat tidak bocor.
+- [x] 4.3 Periksa source/bundle/network agar database, token, dan Sheet ID privat tidak bocor.
 - [ ] 4.4 Uji endpoint terhadap parameter kosong, sangat panjang, Unicode, dan injection strings.
 - [ ] 4.5 Jalankan accessibility smoke test dan cek kontras WCAG AA.
 - [ ] 4.6 Uji perubahan Sheet dan, bila dipakai, recovery sinkronisasi Excel.
+- [ ] 4.7 Ambil screenshot desktop 1366×768 dan mobile 360×800 untuk membuktikan hierarchy, fold, dan perbedaan identitas dari referensi.
+- [x] 4.8 Audit build untuk memastikan tidak ada URL aset, nama font, logo, atau copy milik CrowdStrike.
 
 Acceptance: checklist pengujian lulus dan temuan high severity terselesaikan.
 

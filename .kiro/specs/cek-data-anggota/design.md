@@ -1,6 +1,6 @@
 # Design Document — Cek Anggota Online
 
-Status: Draft v1  
+Status: Draft v2 — CrowdStrike-inspired visual direction  
 Depends on: `requirements.md`
 
 ## 1. Keputusan utama
@@ -116,45 +116,81 @@ Backend adalah sumber kebenaran. Frontend menormalisasi hanya untuk pengalaman p
 
 ## 5. Desain UI
 
-Arah visual: **layanan administrasi yang bersih, tenang, dan kredibel**.
+Arah visual: **high-contrast digital authority** — mengambil energi visual situs CrowdStrike, lalu menyederhanakannya untuk satu tugas administratif.
 
-- Satu card pencarian dominan; tidak terasa seperti dashboard SaaS.
-- Latar hangat terang, tinta gelap, aksen hijau untuk hasil terdaftar.
-- Tidak memakai stock photo, gradient aurora, glassmorphism, atau animasi dekoratif.
-- Copy ringkas dan menggunakan bahasa sehari-hari Indonesia.
+- Hero gelap dengan headline sans-serif besar, padat, dan tegas.
+- Merah terang dipakai sebagai warna aksi, indikator aktif, dan detail grafis—bukan sebagai warna seluruh halaman.
+- Section berganti antara hitam/charcoal dan putih/abu sangat terang untuk menciptakan ritme kuat.
+- Form pencarian berupa panel putih yang presisi dan terasa seperti alat operasional, bukan kartu SaaS generik.
+- Copy tetap ringkas dan menggunakan bahasa sehari-hari Indonesia.
+- Tidak memakai stock photo keamanan, manusia berjaket hoodie, gradient aurora, glassmorphism, atau animasi dekoratif.
 
-### Susunan halaman
+### 5.1 Audit referensi
 
-1. Header: nama/logo organisasi dan tautan `Cara cek`.
-2. Hero: headline, penjelasan satu kalimat, dan form pencarian.
-3. Result panel yang muncul di lokasi form, tanpa pindah halaman.
-4. Cara cek dalam tiga langkah.
-5. Catatan data dan privasi.
-6. Footer dengan kontak bantuan.
+Referensi: [CrowdStrike homepage](https://www.crowdstrike.com/en-us/), diaudit 24 Oktober 2026.
 
-### Wireframe desktop
+Karakter yang diadaptasi:
+
+- kontras hitam/putih yang sangat tinggi;
+- headline display grotesk berukuran besar dengan line-height rapat;
+- merah utama `#EC0000` dan hover merah gelap sekitar `#D30000`;
+- CTA solid dengan radius moderat sekitar 8px;
+- label uppercase kecil, nomor section, garis tipis, dan ruang kosong yang tegas;
+- perpindahan section gelap ke surface terang;
+- layout desktop lebar dengan alignment grid yang disiplin.
+
+Hal yang tidak diadaptasi:
+
+- logo, ikon, proprietary typeface, imagery, background hero, copy, atau aset CrowdStrike;
+- mega-menu, alert bar pemasaran, carousel, pricing table, customer logos, dan testimonial;
+- terminologi cybersecurity atau kesan bahwa aplikasi berafiliasi dengan CrowdStrike.
+
+Hasil harus terasa terinspirasi oleh keberanian dan ketegasan visualnya, tetapi tetap menjadi identitas mandiri untuk layanan anggota.
+
+### 5.2 Susunan halaman
+
+1. **Utility bar opsional** — strip merah tipis untuk status data, misalnya `DATA DIPERBARUI BERKALA`; jangan dipakai untuk promosi.
+2. **Header gelap** — wordmark organisasi, tautan `Cara cek`, dan indikator `Pencarian online`; tanpa mega-menu.
+3. **Hero gelap** — headline besar di kiri, lookup panel putih di kanan. Form tetap terlihat tanpa scroll pada desktop umum.
+4. **Result panel** — muncul di dalam lookup panel, tanpa pindah halaman dan tanpa menggeser hero secara berlebihan.
+5. **Proof strip** — tiga fakta bernomor: exact-match, database tidak ditampilkan, akses HP/PC.
+6. **Cara cek** — section terang dengan tiga langkah dalam grid editorial, bukan tiga kartu identik yang mengambang.
+7. **Bantuan** — section merah atau charcoal untuk penjelasan ketika data tidak ditemukan.
+8. **Footer gelap** — nama organisasi, kontak bantuan, dan status layanan.
+
+### 5.3 Wireframe desktop
 
 ```text
-┌──────────────────────────────────────────────────────┐
-│ NAMA ORGANISASI                         Cara cek      │
-├──────────────────────────────────────────────────────┤
-│ CEK KEANGGOTAAN                                      │
-│ Pastikan nama Anda sudah terdaftar.   ┌────────────┐ │
-│                                       │ Nama | ID   │ │
-│ Cari menggunakan nama atau ID sesuai  │ [_________] │ │
-│ data pendaftaran.                     │ [Cek status]│ │
-│                                       └────────────┘ │
-├──────────────────────────────────────────────────────┤
-│ CARA CEK        01 Ketik nama  02 Periksa  03 Bantuan│
-└──────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ ▬ DATA DIPERBARUI BERKALA                                   │ red utility bar
+├──────────────────────────────────────────────────────────────┤
+│ [MARK] NAMA ORGANISASI        Cara cek       ● ONLINE       │ black header
+├──────────────────────────────────────────────────────────────┤
+│ CEK KEANGGOTAAN                                             │
+│ PASTIKAN DATA ANDA           ┌────────────────────────────┐ │
+│ SUDAH TERDAFTAR.             │  CARI DATA ANGGOTA         │ │
+│                              │  [Nama lengkap | ID]       │ │
+│ Cari dengan nama atau ID.    │  [____________________]    │ │
+│ Data lengkap tidak dibuka.   │  [ CEK STATUS  → ]         │ │
+│                              └────────────────────────────┘ │
+│       subtle red data-grid / diagonal line decoration       │
+├──────────────────────────────────────────────────────────────┤
+│ 01 EXACT MATCH      02 DATA TETAP TERTUTUP      03 HP / PC  │
+├──────────────────────────────────────────────────────────────┤
+│ CARA CEK                                                     │ light section
+│ 01 Pilih metode   ───  02 Masukkan data  ───  03 Hasil      │
+├──────────────────────────────────────────────────────────────┤
+│ DATA TIDAK DITEMUKAN?        Periksa ejaan / hubungi admin. │ red/charcoal CTA
+└──────────────────────────────────────────────────────────────┘
 ```
 
-Mobile menjadi satu kolom: eyebrow → H1 → penjelasan → pilihan metode → input → CTA → result. Pada `NAME_AND_ID`, pilihan metode disembunyikan dan kedua input langsung ditampilkan.
+Mobile menjadi satu kolom: utility bar → header → eyebrow → H1 → penjelasan → lookup panel → proof strip → cara cek → bantuan. Headline tidak boleh mengambil seluruh layar; input dan CTA harus terlihat atau tercapai dengan satu scroll pendek. Pada `NAME_AND_ID`, pilihan metode disembunyikan dan kedua input langsung ditampilkan.
 
-### Copy awal
+### 5.4 Copy awal
 
-- Eyebrow: `CEK KEANGGOTAAN`
-- H1: `Pastikan nama Anda sudah terdaftar.`
+- Utility bar: `DATA ANGGOTA DIPERBARUI BERKALA`
+- Eyebrow: `CEK KEANGGOTAAN / ONLINE`
+- H1: `Pastikan data Anda sudah terdaftar.`
 - Lead: `Masukkan nama lengkap atau ID anggota sesuai data pendaftaran.`
 - Pilihan metode: `Nama lengkap` / `ID anggota`
 - Label input: `Nama lengkap`
@@ -167,20 +203,64 @@ Mobile menjadi satu kolom: eyebrow → H1 → penjelasan → pilihan metode → 
 - Not found: `Data tidak ditemukan`
 - Disclaimer: `Periksa kembali ejaan nama. Jika data seharusnya sudah terdaftar, hubungi admin.`
 
-### Token visual awal
+### 5.5 Token visual
 
 | Token | Nilai | Peran |
 |---|---:|---|
-| `--ink` | `#17211B` | Teks utama |
-| `--paper` | `#F5F4EF` | Background |
+| `--black` | `#080808` | Hero, header, footer |
+| `--ink` | `#181818` | Teks pada surface terang |
+| `--paper` | `#F8F8F8` | Background section terang |
 | `--surface` | `#FFFFFF` | Card |
-| `--muted` | `#657068` | Teks sekunder |
-| `--line` | `#D9DED9` | Border |
-| `--brand` | `#195C3D` | Tombol/fokus |
-| `--success` | `#177245` | Terdaftar |
-| `--danger` | `#B42318` | Error |
+| `--muted-light` | `#A8A8A8` | Teks sekunder pada background gelap |
+| `--muted-dark` | `#646464` | Teks sekunder pada surface terang |
+| `--line-dark` | `#303030` | Divider pada section gelap |
+| `--line-light` | `#D8D8D8` | Border pada section terang |
+| `--brand` | `#EC0000` | CTA, active state, detail grafis |
+| `--brand-hover` | `#D30000` | Hover/pressed CTA |
+| `--success` | `#16834A` | Status terdaftar; tetap semantik, bukan merah |
+| `--warning` | `#A45B00` | Data tidak ditemukan |
+| `--danger` | `#C62828` | Error sistem/validasi |
+| `--focus` | `#4D7CFE` | Focus ring yang kontras pada merah/hitam/putih |
 
-Font awal memakai system stack agar tidak menambah request eksternal. Container maksimal 1120 px, radius card 16 px, kontrol minimum 48 px.
+### 5.6 Tipografi
+
+- Jangan memakai atau mengunduh `neueHaasGroteskDisplayPro` maupun `crowdstrikeSharpSans` milik referensi.
+- Gunakan system sans/grotesk yang legal dan cepat: `Arial`, `Helvetica Neue`, `Inter` bila sudah disediakan, lalu `sans-serif`.
+- H1 desktop: `clamp(3.5rem, 7.2vw, 7rem)`, weight 750–850, line-height 0.92–0.98, tracking `-0.055em`.
+- H1 mobile: `clamp(2.7rem, 14vw, 4.5rem)` dengan maksimal 4 baris.
+- Body besar: 18–22px; body biasa: 16px; label uppercase: 11–13px dengan tracking 0.10–0.14em.
+- Gunakan uppercase untuk eyebrow, status, dan CTA pendek—bukan untuk paragraf panjang.
+- Angka ID memakai tabular numerals.
+
+### 5.7 Layout dan bentuk
+
+- Container maksimum 1280px; gutter desktop 40px, tablet 24px, mobile 16px.
+- Hero desktop minimal 680px tetapi lookup form harus berada pada first viewport dengan tinggi laptop 768px.
+- Grid desktop 12 kolom: copy 7 kolom, lookup 5 kolom; gap 32–56px.
+- Tombol utama: merah solid, tinggi minimum 52px, radius 8px, teks putih bold, ikon panah sederhana.
+- Lookup panel: putih, radius 8–12px, border terang; shadow sangat tipis atau tanpa shadow.
+- Card informasi lain tidak boleh semuanya melayang. Utamakan garis, alignment, dan blok warna penuh.
+- Detail dekoratif berupa garis diagonal, node, atau grid data abstrak buatan CSS/SVG sendiri dengan opacity rendah. Jangan memakai ilustrasi/asset CrowdStrike.
+- Tidak menggunakan pill untuk container besar; pill hanya boleh untuk status kecil seperti `ONLINE`.
+
+### 5.8 State dan motion
+
+- Hover CTA: `#D30000`, gerak panah maksimum 3px, durasi 160–200ms.
+- Focus ring harus terlihat pada background merah, hitam, dan putih.
+- Loading tidak memakai progress palsu; gunakan label `SEDANG MEMERIKSA…` dan indikator sederhana.
+- Found menggunakan hijau semantik dalam panel terang dengan border hijau; merah tetap hanya brand/action.
+- Not-found menggunakan amber/neutral agar tidak terlihat seperti kegagalan sistem.
+- Error sistem menggunakan merah gelap dan ikon/pernyataan yang berbeda dari brand CTA.
+- Seluruh transform/transisi non-esensial dimatikan pada `prefers-reduced-motion`.
+
+### 5.9 Acceptance visual
+
+- Dalam 5 detik, pengguna memahami bahwa halaman digunakan untuk mengecek keanggotaan.
+- Input dan CTA tampak tanpa scroll pada desktop 1366×768.
+- Pada viewport 360×800, CTA dapat dicapai dengan maksimal satu scroll pendek.
+- Merah tidak digunakan untuk status sukses.
+- Tidak ada logo, gambar, font, atau copy CrowdStrike dalam build.
+- Screenshot berdampingan boleh menunjukkan keluarga visual yang serupa, tetapi struktur dan identitas produk tetap jelas berbeda.
 
 ## 6. Backend Apps Script
 

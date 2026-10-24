@@ -1,6 +1,6 @@
 # Requirements Document — Cek Anggota Online
 
-Status: Draft v1  
+Status: Draft v2 — CrowdStrike-inspired visual direction  
 Tanggal: 24 Oktober 2026  
 Bahasa antarmuka: Indonesia
 
@@ -108,6 +108,11 @@ Sebagai pemilik dan anggota, saya ingin data tidak terbuka sebagai daftar publik
 3. THE SYSTEM SHALL memiliki label form, focus state, pesan error yang terhubung ke input, dan status dinamis melalui `aria-live`.
 4. THE SYSTEM SHALL memenuhi WCAG 2.2 AA untuk kontras teks dan kontrol utama.
 5. THE SYSTEM SHALL tetap dapat digunakan dengan keyboard dan tanpa animasi.
+6. THE SYSTEM SHALL memakai sistem visual high-contrast dengan dominasi hitam, putih, abu terang, dan merah sebagai warna aksi.
+7. THE SYSTEM SHALL menjaga form lookup sebagai aksi paling dominan pada viewport pertama di desktop maupun mobile.
+8. THE SYSTEM SHALL NOT menyalin logo, font proprietary, aset, copy, ilustrasi, komposisi hero, atau trade dress CrowdStrike secara persis.
+9. THE SYSTEM SHALL NOT menambahkan mega-menu, carousel hero, pricing card, atau elemen enterprise lain yang tidak membantu pengecekan anggota.
+10. Animasi SHALL bersifat singkat dan fungsional, serta dinonaktifkan ketika pengguna memilih `prefers-reduced-motion`.
 
 ### US-07 — Demo dan deployment
 
